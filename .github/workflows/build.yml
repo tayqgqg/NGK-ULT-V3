@@ -77,6 +77,20 @@ jobs:
       - name: Proton Clang
         run: git clone --depth=1 https://github.com/kdrag0n/proton-clang $HOME/proton-clang
 
+      - name: Remove Polly flags unsupported by clang 13
+        run: |
+          python3 - <<'PY'
+          s = open('Makefile').read()
+          n = 0
+          for o in ('-polly-loopfusion-greedy=1', '-polly-reschedule=1', '-polly-postopts=1'):
+              t = '\t\t   -mllvm %s \\\n' % o
+              if t in s:
+                  s = s.replace(t, '', 1)
+                  n += 1
+          open('Makefile', 'w').write(s)
+          print('removed', n, 'lines')
+          PY
+
       - name: Show charging settings
         run: |
           grep -n "STEP_CHG_VOTER, true\|pval.intval <=" drivers/power/supply/qcom/step-chg-jeita.c
