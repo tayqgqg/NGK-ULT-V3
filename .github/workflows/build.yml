@@ -24,11 +24,14 @@ jobs:
       - name: Fetch KernelSU and AnyKernel3 (submodule URL tidak ada di repo)
         run: |
           set -e
-          rm -rf KernelSU tools/AnyKernel3
-          git clone https://github.com/tiann/KernelSU KernelSU
-          git -C KernelSU checkout 44011d7bfb16c2a1fce585c4614128b8f10e780b
-          git clone https://github.com/osm0sis/AnyKernel3 tools/AnyKernel3
-          git -C tools/AnyKernel3 checkout 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          fetch() {
+            rm -rf "$3"; mkdir -p "$3"
+            git -C "$3" init -q
+            git -C "$3" fetch -q "$1" "$2"
+            git -C "$3" checkout -q FETCH_HEAD
+          }
+          fetch https://github.com/tiann/KernelSU 44011d7bfb16c2a1fce585c4614128b8f10e780b KernelSU
+          fetch https://github.com/osm0sis/AnyKernel3 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1 tools/AnyKernel3
           cat > tools/AnyKernel3/anykernel.sh <<'EOF'
           # AnyKernel3 Ramdisk Mod Script
           # osm0sis @ xda-developers
