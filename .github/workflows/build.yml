@@ -36,6 +36,16 @@ jobs:
           done
           git diff --stat
 
+      - name: Prepare SE/NSE dtsi
+        run: |
+          q=arch/arm64/boot/dts/qcom
+          case "${{ matrix.name }}" in
+            se) v=SE ;;
+            *)  v=NSE ;;
+          esac
+          cp $q/SE_NSE/$v/sdm845-xiaomi-common.dtsi $q/
+          cp $q/SE_NSE/$v/perseus-p0.dtsi $q/
+
       - name: Build ${{ matrix.name }}
         run: |
           sed -i "s|^CLANG_DIR=.*|CLANG_DIR=\"$HOME/proton-clang\"|" v4_compile.sh
