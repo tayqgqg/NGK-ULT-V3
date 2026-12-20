@@ -21,8 +21,65 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip cpio python3 git
 
+      - name: Fetch KernelSU and AnyKernel3 (submodule URL tidak ada di repo)
+        run: |
+          set -e
+          rm -rf KernelSU tools/AnyKernel3
+          git clone https://github.com/tiann/KernelSU KernelSU
+          git -C KernelSU checkout 44011d7bfb16c2a1fce585c4614128b8f10e780b
+          git clone https://github.com/osm0sis/AnyKernel3 tools/AnyKernel3
+          git -C tools/AnyKernel3 checkout 41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          cat > tools/AnyKernel3/anykernel.sh <<'EOF'
+          # AnyKernel3 Ramdisk Mod Script
+          # osm0sis @ xda-developers
+
+          ## AnyKernel setup
+          # begin properties
+          properties() { '
+          do.devicecheck=1
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          device.name1=beryllium
+          device.name2=PocoF1
+          device.name3=PocophoneF1
+          device.name4=
+          device.name5=
+          supported.versions=
+          supported.patchlevels=
+          '; } # end properties
+
+          # shell variables
+          block=/dev/block/bootdevice/by-name/boot;
+          is_slot_device=0;
+          ramdisk_compression=auto;
+
+          ## AnyKernel methods (DO NOT CHANGE)
+          # import patching functions/variables - see for reference
+          . tools/ak3-core.sh;
+
+          ## AnyKernel install
+          dump_boot;
+
+          # migrate from /overlay to /overlay.d to enable SAR Magisk
+          if [ -d $ramdisk/overlay ]; then
+            rm -rf $ramdisk/overlay;
+          fi;
+
+          write_boot;
+          ## end install
+          EOF
+
       - name: Proton Clang
         run: git clone --depth=1 https://github.com/kdrag0n/proton-clang $HOME/proton-clang
+
+      - name: Show charging settings
+        run: |
+          grep -n "STEP_CHG_VOTER, true\|pval.intval <=" drivers/power/supply/qcom/step-chg-jeita.c
+          d=arch/arm64/boot/dts/qcom
+          grep -n "fcc-max-ua\|fg-jeita-thresholds" $d/beryllium-p0.dtsi
+          grep -n "fastchg-current-ma\|^[[:space:]]*151\|^[[:space:]]*501\|^[[:space:]]*551" $d/batterydata-e10-atl-4000mAh.dtsi $d/batterydata-e10-cos-4000mAh.dtsi
 
       - name: Prepare SE/NSE dtsi
         run: |
